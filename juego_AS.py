@@ -10,8 +10,7 @@ Autores:
 - Paula Coronel
 - Antonio Sarmiento
 """
-#- Representación
- 
+#- Representación 
 class Color:
     def __init__(self,nombre,pos_inicial,pos_final,camino,checkpoints):
         """Inicializa cada Color del juego, es creado por el EstadoJuego."""
@@ -379,8 +378,10 @@ def vecino_aleatorio(estado):
                 vecino = estado.generar_vecino_pasado(color)
                 if vecino:
                     vecino_random = vecino
+                    break
             else:
                 vecino_random = estado.generar_estado((color, mov, nueva_pos))
+                break
 
     return vecino_random
         
@@ -391,14 +392,14 @@ def heuristica(x1,y1,x2,y2):
 
 def funcion_temperatura(t):
     temperatura_inicial = 100
-    alfa = 0.96 # usar entre 0.8 y 0.99
+    alfa = 0.99 # usar entre 0.8 y 0.99
     return temperatura_inicial * (alfa ** t)
 
 def templado_simulado(inicial):
     """ Función para Algoritmo Annealing Simulated"""
     actual = inicial
     costo_actual = actual.calcular_costo_estado()
-    for t in range(1,1000):
+    for t in range(1,2000):
         #print(f"  ---------------------------------------------------------------")
         
         temperatura = funcion_temperatura(t)

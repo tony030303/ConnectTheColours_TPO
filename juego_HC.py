@@ -348,7 +348,7 @@ def mejor_vecino(estado):
         
         costo = v.calcular_costo_estado()
 
-        if costo <= mejor_costo:
+        if costo < mejor_costo:
             mejor_estado = v
             mejor_costo = costo
 
