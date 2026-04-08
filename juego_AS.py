@@ -10,7 +10,8 @@ Autores:
 - Paula Coronel
 - Antonio Sarmiento
 """
-#- Representación 
+#- Representación
+ 
 class Color:
     def __init__(self,nombre,pos_inicial,pos_final,camino,checkpoints):
         """Inicializa cada Color del juego, es creado por el EstadoJuego."""
@@ -353,54 +354,35 @@ class EstadoJuego:
         return costo
 
 def vecino_aleatorio(estado):
-    """Metodo que encuentra un vecino, donde cicla hasta encontrar un movimiento válido o agotar intentos."""
-    # obtenemos los colores que no estan completos 
-    colores_incompletos = [
-        color for color in estado.colores
-        if not color.get_completo()
-    ]
-    if not colores_incompletos:
-        return None
+    """Metodo que genera un vecino, 
+    a través de una elección aleatoria de todos los movimiento posibles."""
+    acciones = estado.generar_acciones_posibles()
 
-    # creamos todas las combinaciones posibles de color y movimiento
-    opciones_totales = []
-    acciones_con_retroceso = estado.acciones + [('retroceder', None)] 
-    
-    for c in colores_incompletos:
-        for mov, vector in acciones_con_retroceso:
-            opciones_totales.append((c, mov, vector))
+    opciones = []
 
-    # mezclamos la lista completa una sola vez
-    random.shuffle(opciones_totales)
+    vecino_random = None
+    for color, acciones_color in acciones.items():
+        if not color.get_completo():
+            for (mov, nueva_pos) in acciones_color:
+                opciones.append((color, mov, nueva_pos))
 
-    # recorremos la lista: el primero que sea válido se devuelve
-    for color, movimiento, vector in opciones_totales:
-        
-        if movimiento == 'retroceder':
-            nuevo_estado = estado.generar_vecino_pasado(color)
-            if nuevo_estado is not None:
-                return nuevo_estado
-        else:
-            ultima_pos = color.get_pos_actual()
-            dx, dy = vector
-            nueva_pos = (ultima_pos[0] + dx, ultima_pos[1] + dy)
-            se_puede = True
+            # agregar retroceso como opción
+            opciones.append((color, 'retroceder', None))
 
-            #si es un bloque vertical, las acciones se restringen
-            if ultima_pos in estado.verticales:
-                if movimiento[0] not in ['arriba','abajo']: 
-                    se_puede = False
-            #idem pero para horizontal                
-            elif ultima_pos in estado.horizontales:
-                if movimiento[0] not in ['izquierda','derecha']:
-                    se_puede = False
-            
+    #si hay acciones posibles
+    if opciones:
+        #mezclamos
+        random.shuffle(opciones)
 
-            if se_puede and estado.mov_valido(nueva_pos, movimiento, color):
-                nuevo_estado = estado.generar_estado((color, movimiento, nueva_pos))
-                return nuevo_estado
+        for color, mov, nueva_pos in opciones:
+            if mov == 'retroceder':
+                vecino = estado.generar_vecino_pasado(color)
+                if vecino:
+                    vecino_random = vecino
+            else:
+                vecino_random = estado.generar_estado((color, mov, nueva_pos))
 
-    return None
+    return vecino_random
         
 #Función heuristica (para el costo):
 def heuristica(x1,y1,x2,y2):
@@ -409,7 +391,7 @@ def heuristica(x1,y1,x2,y2):
 
 def funcion_temperatura(t):
     temperatura_inicial = 100
-    alfa = 0.9 # usar entre 0.8 y 0.99
+    alfa = 0.96 # usar entre 0.8 y 0.99
     return temperatura_inicial * (alfa ** t)
 
 def templado_simulado(inicial):
