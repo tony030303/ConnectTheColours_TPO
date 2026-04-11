@@ -85,10 +85,10 @@ class Color:
             # vamos acumulando distancias encadenadas
 
             for checkpoint in pendientes:
-                costo += heuristica(pos_actual[0], pos_actual[1], checkpoint[0], checkpoint[1])
+                costo += determinar_manhattan(pos_actual[0], pos_actual[1], checkpoint[0], checkpoint[1])
                 pos_actual = checkpoint  # guardamos la posicion del ultimpo checkpoint
 
-            costo += heuristica(pos_actual[0], pos_actual[1], self.pos_final[0], self.pos_final[1])
+            costo += determinar_manhattan(pos_actual[0], pos_actual[1], self.pos_final[0], self.pos_final[1])
 
         return costo
 
@@ -329,7 +329,7 @@ class EstadoJuego:
         return costo
  
 #Función heuristica (para el costo):
-def heuristica(x1,y1,x2,y2):
+def determinar_manhattan(x1,y1,x2,y2):
     """Determina la distancia entre dos puntos (distancia Manhattan)"""
     return abs(x1 - x2) + abs(y1 - y2)
 
